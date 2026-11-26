@@ -13,33 +13,22 @@ export function Logo({
 }) {
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
-      <span
-        className="relative grid shrink-0 place-items-center rounded-full p-[2.5px]"
-        style={{
-          width: iconSize,
-          height: iconSize,
-          background:
-            'conic-gradient(from 200deg, var(--essere-blue), var(--essere-violet), var(--essere-orange), var(--essere-blue))'
-        }}
-      >
-        <span className="grid h-full w-full place-items-center rounded-full bg-background p-[3px]">
-          <Image
-            src="/essere-isotipo.png"
-            alt=""
-            width={iconSize}
-            height={iconSize}
-            priority
-            className="h-full w-full object-contain"
-          />
-        </span>
-      </span>
+      <Image
+        src="/essere-isotipo.png"
+        alt=""
+        width={iconSize}
+        height={iconSize}
+        priority
+        className="shrink-0 object-contain"
+        style={{ width: iconSize, height: iconSize }}
+      />
       <span
         className={cn(
-          'text-xl font-bold tracking-[0.22em]',
+          'text-xl font-bold tracking-[0.12em]',
           tone === 'inverted' ? 'text-current' : 'text-essere-blue-deep'
         )}
       >
-        ESSERE
+        Essere
       </span>
     </span>
   );
