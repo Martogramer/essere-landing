@@ -1,0 +1,25 @@
+{
+	"folders": [
+		{
+			"name": "essere-landing",
+			"path": "."
+		},
+		{
+			"name": "db",
+			"path": "../../../../Descargas/essere-registro/db"
+		},
+		{
+			"name": "docs",
+			"path": "../../../../Descargas/essere-registro/docs"
+		},
+		{
+			"name": "scripts",
+			"path": "../../../../Descargas/essere-registro/scripts"
+		},
+		{
+			"name": "server",
+			"path": "../../../../Descargas/essere-registro/server"
+		}
+	],
+	"settings": {}
+}

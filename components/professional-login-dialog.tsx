@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Logo } from '@/components/logo';
+import { RegistrationFlow } from '@/app/registro/[token]/registration-flow';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,23 +29,65 @@ export function ProfessionalLoginDialog({
   children: React.ReactNode;
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [mode, setMode] = useState<'login' | 'register'>('login');
 
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-md border-border bg-card p-8 sm:rounded-2xl">
+      <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto border-border bg-card p-8 sm:rounded-2xl">
         <DialogHeader className="items-center text-center sm:items-center sm:text-center">
           <Logo className="mb-2" />
           <p className="text-xs font-bold tracking-[0.22em] text-essere-violet">
             PORTAL DE PROFESIONALES
           </p>
-          <DialogTitle className="font-serif text-3xl font-medium text-foreground">
-            Qué bueno verte.
+          <DialogTitle
+            className={
+              mode === 'login'
+                ? 'font-serif text-3xl font-medium text-foreground'
+                : 'sr-only'
+            }
+          >
+            {mode === 'login' ? 'Qué bueno verte.' : 'Crear cuenta de profesional'}
           </DialogTitle>
-          <DialogDescription className="text-base">
-            Ingresá para acceder a tu espacio de trabajo.
+          <DialogDescription
+            className={mode === 'login' ? 'text-base' : 'sr-only'}
+          >
+            {mode === 'login'
+              ? 'Ingresá para acceder a tu espacio de trabajo.'
+              : 'Registrate con tu correo y confirmalo con un código.'}
           </DialogDescription>
         </DialogHeader>
+
+        <div
+          role="tablist"
+          className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm font-medium"
+        >
+          {(
+            [
+              ['login', 'Ingresar'],
+              ['register', 'Crear cuenta']
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={mode === value}
+              onClick={() => setMode(value)}
+              className={`rounded-full px-4 py-2 transition-colors ${
+                mode === value
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'register' ? (
+          <RegistrationFlow />
+        ) : (
 
         <form
           className="flex flex-col gap-4"
@@ -91,11 +134,14 @@ export function ProfessionalLoginDialog({
             Usar acceso de demostración
           </button>
         </form>
+        )}
 
-        <p className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
-          Prototipo privado · La autenticación productiva se conectará en la
-          siguiente fase.
-        </p>
+        {mode === 'login' && (
+          <p className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
+            Prototipo privado · La autenticación productiva se conectará en la
+            siguiente fase.
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   );
