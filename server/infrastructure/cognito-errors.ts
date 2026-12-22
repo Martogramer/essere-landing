@@ -1,3 +1,4 @@
+import { LoginError } from '../domain/auth';
 import { RegistrationError } from '../domain/registration';
 
 /**
@@ -42,6 +43,35 @@ export function toRegistrationError(err: unknown): RegistrationError {
       );
     default:
       return new RegistrationError('UNKNOWN', { cause: err });
+  }
+}
+
+/** Traduce las excepciones de Cognito al iniciar sesión (InitiateAuth). */
+export function toLoginError(err: unknown): LoginError {
+  if (err instanceof LoginError) return err;
+
+  const name = readString(err, 'name');
+  const message = readString(err, 'message');
+
+  switch (name) {
+    case 'UserNotFoundException':
+      // Igual que una contraseña incorrecta: no se revela si el correo existe.
+      return new LoginError('INVALID_CREDENTIALS', { cause: err });
+    case 'NotAuthorizedException':
+      if (/attempts exceeded/i.test(message)) {
+        return new LoginError('TOO_MANY_ATTEMPTS', { cause: err });
+      }
+      if (/disabled/i.test(message)) return new LoginError('NOT_ACTIVE', { cause: err });
+      return new LoginError('INVALID_CREDENTIALS', { cause: err });
+    case 'UserNotConfirmedException':
+      return new LoginError('NOT_CONFIRMED', { cause: err });
+    case 'TooManyRequestsException':
+    case 'LimitExceededException':
+    case 'TooManyFailedAttemptsException':
+      return new LoginError('TOO_MANY_ATTEMPTS', { cause: err });
+    default:
+      // Incluye "USER_PASSWORD_AUTH flow not enabled for this client".
+      return new LoginError('UNKNOWN', { cause: err });
   }
 }
 

@@ -55,3 +55,19 @@ test('no rompe con valores que no son errores', () => {
   const own = new RegistrationError('INVALID_CODE');
   assert.equal(toRegistrationError(own), own);
 });
+
+test('traduce las excepciones de Cognito al iniciar sesión', async () => {
+  const { toLoginError } = await import('./cognito-errors');
+  const cases: Array<[Error, string]> = [
+    [awsError('UserNotFoundException'), 'INVALID_CREDENTIALS'],
+    [awsError('NotAuthorizedException', 'Incorrect username or password.'), 'INVALID_CREDENTIALS'],
+    [awsError('NotAuthorizedException', 'Password attempts exceeded'), 'TOO_MANY_ATTEMPTS'],
+    [awsError('NotAuthorizedException', 'User is disabled.'), 'NOT_ACTIVE'],
+    [awsError('UserNotConfirmedException'), 'NOT_CONFIRMED'],
+    [awsError('TooManyRequestsException'), 'TOO_MANY_ATTEMPTS'],
+    [awsError('InvalidParameterException', 'USER_PASSWORD_AUTH flow not enabled for this client'), 'UNKNOWN']
+  ];
+  for (const [err, code] of cases) {
+    assert.equal(toLoginError(err).code, code, `${err.name}: ${err.message}`);
+  }
+});

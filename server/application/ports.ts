@@ -5,6 +5,8 @@
  * el caso de uso: solo se escribe otro adaptador.
  */
 
+import type { Professional } from '../domain/professional';
+
 export interface IdentityProvider {
   /** Crea el usuario sin confirmar y dispara el mail con el código. */
   signUp(input: {
@@ -27,6 +29,20 @@ export interface ProfessionalRepository {
 
   /** Pasa a ACTIVE. Idempotente. Devuelve false si no existía el profesional. */
   markConfirmed(email: string): Promise<boolean>;
+}
+
+export interface PasswordAuthenticator {
+  /**
+   * Verifica email + contraseña contra el proveedor de identidad.
+   * Lanza LoginError si no corresponde. `subject` puede faltar si el
+   * proveedor no lo informa.
+   */
+  signIn(email: string, password: string): Promise<{ subject?: string }>;
+}
+
+export interface ProfessionalReader {
+  findByEmail(email: string): Promise<Professional | null>;
+  findById(id: string): Promise<Professional | null>;
 }
 
 export interface Logger {

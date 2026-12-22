@@ -103,3 +103,22 @@ npx tsx --test server/application/registration-service.test.ts server/infrastruc
   cifrado de campos, según el plan del proyecto.
 - **Administradores:** nadie se registra como ADMIN. Para promover a alguien:
   `UPDATE professionals SET role = 'ADMIN' WHERE email = '...';`
+
+## Login (ingreso) y sesión
+
+1. **Habilitar el flujo de contraseña en el app client.** Cognito → tu user pool →
+   *Aplicaciones* → *Clientes de aplicación* → `essere-web` → *Editar* (flujos de
+   autenticación) → marcar **ALLOW_USER_PASSWORD_AUTH** → guardar. Sin esto el login
+   falla con "USER_PASSWORD_AUTH flow not enabled".
+2. **Generar `SESSION_SECRET`** (firma las cookies de sesión) y ponerlo en `.env.local`
+   y en las variables de Amplify:
+   `openssl rand -hex 32`
+3. La sesión es una cookie propia (`essere_session`, httpOnly, 30 días). No guarda el
+   rol ni el estado: se leen de la base en cada pedido, así que poner un profesional
+   en un estado distinto de ACTIVE le corta el acceso.
+
+### Pendiente de seguridad (login)
+- No se puede cerrar una sesión puntual antes de que venza (solo cambiando
+  `SESSION_SECRET`, que cierra todas). Pasar a sesiones en la base antes de datos clínicos.
+- Sin límite de intentos propio: solo el de Cognito.
+- Sin MFA ni recuperación de contraseña todavía.

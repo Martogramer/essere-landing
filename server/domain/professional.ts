@@ -10,3 +10,12 @@ export type ProfessionalRole = (typeof PROFESSIONAL_ROLES)[number];
 
 export const PROFESSIONAL_STATUSES = ['PENDING_CONFIRMATION', 'ACTIVE'] as const;
 export type ProfessionalStatus = (typeof PROFESSIONAL_STATUSES)[number];
+
+/** Profesional tal como lo necesita el resto de la aplicación (sin datos de Cognito). */
+export type Professional = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: ProfessionalRole;
+  status: ProfessionalStatus;
+};
